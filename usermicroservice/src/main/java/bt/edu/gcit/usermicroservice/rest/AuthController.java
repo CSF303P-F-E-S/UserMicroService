@@ -1,5 +1,3 @@
-// AuthController
-
 package bt.edu.gcit.usermicroservice.rest;
 
 import bt.edu.gcit.usermicroservice.entity.User;
@@ -18,6 +16,7 @@ import bt.edu.gcit.usermicroservice.service.JWTUtil;
 import org.springframework.http.ResponseEntity;
 import java.util.HashMap;
 import java.util.Map;
+
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -30,20 +29,20 @@ public class AuthController {
     private JWTUtil jwtUtil;
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, Object>> login(@RequestBody User user,
+    public ResponseEntity<Map<String, Object>> login(@RequestBody Map<String, String> payload,
             HttpServletResponse response) {
-        UserDetails userDetails = authService.login(user.getEmail(),
-                user.getPassword());
+        String email = payload.get("email");
+        String password = payload.get("password");
+
+        UserDetails userDetails = authService.login(email, password);
         String jwt = jwtUtil.generateToken(userDetails);
-        
-        // Set JWT as a cookie
+
         Cookie jwtCookie = new Cookie("JWT-TOKEN", jwt);
         jwtCookie.setHttpOnly(true);
         response.addCookie(jwtCookie);
-
         Map<String, Object> responseBody = new HashMap<>();
-        responseBody.put("token", jwt); 
         responseBody.put("user", userDetails);
+        responseBody.put("jwt", jwt);
         return ResponseEntity.ok(responseBody);
         // Map<String, Object> response = new HashMap<>();
         // response.put("jwt", jwt);
@@ -59,4 +58,5 @@ public class AuthController {
         response.addCookie(jwtCookie);
         return ResponseEntity.ok().build();
     }
+
 }

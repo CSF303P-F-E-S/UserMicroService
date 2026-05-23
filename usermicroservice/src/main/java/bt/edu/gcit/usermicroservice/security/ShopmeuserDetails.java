@@ -1,5 +1,3 @@
-//shopmeuserdetails
-
 package bt.edu.gcit.usermicroservice.security;
 
 import org.springframework.security.core.GrantedAuthority;
@@ -13,9 +11,7 @@ import java.util.ArrayList;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 public class ShopmeuserDetails implements UserDetails {
-
     private User user;
-
     // private String email;
     // private String password;
     // private boolean enabled;
@@ -65,4 +61,5 @@ public class ShopmeuserDetails implements UserDetails {
     public boolean isEnabled() {
         return user.isEnabled();
     }
+
 }

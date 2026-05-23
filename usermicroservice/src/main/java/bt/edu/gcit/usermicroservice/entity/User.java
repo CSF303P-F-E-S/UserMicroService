@@ -6,49 +6,41 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-// import jakarta.persistence.ManyToOne;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.JoinTable;
+import jakarta.persistence.CascadeType;
 import java.util.HashSet;
 import java.util.Set;
-// import bt.edu.gcit.usermicroservice.entity.Role;
-import jakarta.persistence.FetchType;
 
+import bt.edu.gcit.usermicroservice.entity.Role;
+import jakarta.persistence.FetchType;
 
 @Entity
 @Table(name = "user")
 public class User {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     @Column(length = 128, nullable = false, unique = true)
     private String email;
-
     @Column(nullable = false)
     private boolean enabled;
-
-    @Column(name = "first_name", length = 45 ,nullable = false)
+    @Column(name = "first_name", length = 45, nullable = false)
     private String firstName;
-
-    @Column(name = "last_name", length = 45 ,nullable = false)
+    @Column(name = "last_name", length = 45, nullable = false)
     private String lastName;
-    
-    @Column(length = 64 ,nullable = false)
+    @Column(length = 64, nullable = false)
     private String password;
-
-    @Column(length = 64)
+    @Column(length = 1000)
     private String photo;
 
     @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "users_roles",
-    joinColumns = @JoinColumn(name = "user_id"),
-    inverseJoinColumns = @JoinColumn(name ="role_id")   
-    )
+    @JoinTable(name = "users_roles", joinColumns = @JoinColumn(name = "user_id"), inverseJoinColumns = @JoinColumn(name = "role_id")) //
+    private Set<Role> roles;
+    // private Set<Role> roles = new HashSet<>();
 
-    private Set<Role> roles = new HashSet<>();
     // Constructors
     public User() {
         // Empty constructor

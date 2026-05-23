@@ -1,5 +1,4 @@
-// AuthServiceImpl
-
+// AuthServiceImpl.java
 package bt.edu.gcit.usermicroservice.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +26,7 @@ public class AuthServiceImpl implements AuthService {
     public AuthServiceImpl(@Lazy AuthenticationManager authenticationManager,
             @Lazy UserDetailsService userDetailsService) {
         this.authenticationManager = authenticationManager;
+
         this.userDetailsService = userDetailsService;
     }
 

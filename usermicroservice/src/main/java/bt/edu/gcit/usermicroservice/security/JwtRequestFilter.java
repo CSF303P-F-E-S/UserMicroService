@@ -1,5 +1,3 @@
-//jwtrequestFilter
-
 package bt.edu.gcit.usermicroservice.security;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -16,63 +14,56 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import bt.edu.gcit.usermicroservice.service.JWTUtil;
 import org.springframework.stereotype.Component;
-import org.springframework.context.annotation.Lazy;
 
 @Component
 public class JwtRequestFilter extends OncePerRequestFilter {
     @Autowired
     private JWTUtil jwtUtil;
     @Autowired
-    @Lazy
     private UserDetailsService userDetailsService;
 
     // Assume JWTUtil and MyUserDetailsService are beans and can be autowired
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain chain)
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
 
         final String authorizationHeader = request.getHeader("Authorization");
-
         String username = null;
         String jwt = null;
 
+        // 1. Try to get JWT from Authorization Header
         if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
-
             jwt = authorizationHeader.substring(7);
-
-            // 🛑 IMPORTANT: validate structure before parsing
-            if (jwt != null && jwt.split("\\.").length == 3) {
-                try {
-                    username = jwtUtil.extractUsername(jwt);
-                } catch (Exception e) {
-                    System.out.println("JWT error: " + e.getMessage());
+        }
+        // 2. If not in header, try to get JWT from Cookies
+        else if (request.getCookies() != null) {
+            for (var cookie : request.getCookies()) {
+                if ("jwt".equals(cookie.getName())) { // Ensure the name matches your cookie key
+                    jwt = cookie.getValue();
+                    break;
                 }
-            } else {
-                System.out.println("Invalid JWT format: " + jwt);
             }
         }
 
-        if (username != null &&
-                SecurityContextHolder.getContext().getAuthentication() == null) {
+        // 3. Process the token if found
+        if (jwt != null) {
+            try {
+                username = jwtUtil.extractUsername(jwt);
+            } catch (Exception e) {
+                logger.warn("JWT validation failed: " + e.getMessage());
+            }
+        }
 
+        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
 
             if (jwtUtil.validateToken(jwt, userDetails)) {
-
-                UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
-                        userDetails,
-                        null,
-                        userDetails.getAuthorities());
-
-                authenticationToken.setDetails(
-                        new WebAuthenticationDetailsSource().buildDetails(request));
-
-                SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                        userDetails, null, userDetails.getAuthorities());
+                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         }
-
         chain.doFilter(request, response);
     }
 }

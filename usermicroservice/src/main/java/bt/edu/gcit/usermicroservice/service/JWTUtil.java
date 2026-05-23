@@ -1,5 +1,3 @@
-//jwtuitl
-
 package bt.edu.gcit.usermicroservice.service;
 
 import io.jsonwebtoken.Claims;
